@@ -97,7 +97,7 @@ This document outlines the 8 core steps of the Spec-Driven Development (SDD) wor
   * **Review:** Spawns a code-reviewer subagent to verify compliance with task constraints.
   * **Atomic Commit:** Commits the implementation/test changes and ticks the task checkbox in `plan.md` in a single atomic git commit.
 * **Phase Checkpoints:** Runs the verification command at the end of each plan phase, ticking and committing the checkpoint boundary upon success.
-* **Bookkeeping & Hand-off:** Performs a final whole-branch code review loop, commits the ticked review checkbox in `plan.md`, runs `superpowers:finishing-a-development-branch`, and hands off to `/sdd-verify-feature`.
+* **Bookkeeping & Hand-off:** Performs a final whole-branch code review loop, commits the ticked review checkbox in `plan.md`, and hands off to `/sdd-verify-feature` without integrating the branch (integration happens in verify).
 
 ---
 

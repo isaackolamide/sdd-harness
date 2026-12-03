@@ -40,7 +40,7 @@ Read the following two files before touching code:
 
 ### Step 2.5: Load Sub-Skill (MANDATORY GATE)
 
-**MANDATORY:** Invoke `superpowers:subagent-driven-development` via the Skill tool before starting the slice loop. Do not proceed to Step 3 until the skill is loaded.
+**MANDATORY:** Invoke `superpowers:subagent-driven-development` via the Skill tool before starting the slice loop. Do not proceed to Step 3 until the skill is loaded. That primitive closes by invoking `superpowers:finishing-a-development-branch`; this skill replaces that closing with the Step 4 hand-off.
 
 ### Step 3: Slice Execution Loop
 Loop through each unchecked task in `plan.md` in order:
@@ -96,7 +96,8 @@ Show any scope constraints from `requirements.md` relevant to this slice.
 Once all tasks and phases are complete:
 1. **Commit**: Stage and commit all changes in this branch.
 2. **Handoff**: Print:
-   > "✓ Implementation and initial developer review complete. Run: /sdd-verify-feature"
+   > "✓ Implementation and initial developer review complete at `sdd-specs/plans/YYYY-MM-DD-{feature-name}/`. Next Step: Run `/sdd-verify-feature sdd-specs/plans/YYYY-MM-DD-{feature-name}/`."
+3. **STOP.** **(Replaces primitive's closing `Use superpowers:finishing-a-development-branch`.)** Your final message has these parts, in order: what changed (one line per task, plus the fix wave); the checkpoint result; the final review's findings left unfixed; the primitive's `Rulings I made` list (if the ledger holds any `Ruling:` lines); then the hand-off line, which is the last thing you output. Do not invoke `superpowers:finishing-a-development-branch`, and do not present merge, PR, keep, or discard options. `/sdd-verify-feature` invokes it at its Step 4, after its audits. Everything in the primitive before that closing line (final review, fix wave, `Ruling:` list, workspace cleanup) still runs as written.
 
 ---
 
@@ -122,6 +123,7 @@ Once all tasks and phases are complete:
 - You rationalized that text, config, or Bazel files don't require a subagent.
 - You are fixing a bug found by the task reviewer directly in the controller session instead of dispatching a fixer subagent.
 - You skipped invoking `superpowers:subagent-driven-development` for a task because you assumed you remembered the flow.
+- You are about to invoke `superpowers:finishing-a-development-branch`, or to offer merge/PR/discard options, after the Step 4 hand-off message.
 - You have made 3 consecutive debugging loops on a task and are about to attempt a 4th minor patch.
 - You are batching `plan.md` checkbox updates instead of committing them immediately after each task.
 - You are modifying files on `main` or another shared branch.
@@ -143,4 +145,5 @@ Once all tasks and phases are complete:
 | "I completed the validation step for this task, so I'll check it off in `validation.md`." | **Process violation.** `validation.md` is exclusively for the verification phase. Do not touch it during implementation. |
 | "I finished the feature, I'll update `roadmap.md`." | **Process violation.** `roadmap.md` is exclusively updated by `/sdd-verify-feature`. |
 | "The evidence is in the implementer's report, that's enough." | **Evidence loss.** Reports live in git-ignored `.superpowers/sdd/` and never reach the branch. `/sdd-verify-feature` reads only `tdd-evidence.md`. |
+| "The primitive's flow ends with `finishing-a-development-branch` and this skill doesn't say to skip it, so I'll follow the primitive." | **Step 4 is the override.** This skill's closing step replaces the primitive's. Print the hand-off and stop; `/sdd-verify-feature` owns branch integration. |
 | "I'm already on a feature branch, so I don't need to create a new one." | **Step 1 is unconditional.** Always run `git checkout -b <branch-name>`. The current branch is irrelevant. |

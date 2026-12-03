@@ -54,9 +54,14 @@ For detailed implementation guidelines (AAA structure, mocks, and builders), ref
 - Integration suite: under [N] minutes
 - A test over budget is a finding. Fix it by testing the behaviour at a lower level, by replacing the test with a lint or type check, or by moving it to the integration suite.
 
-### TDD & Mocking Conventions
+### Test Style: Classical
+- A test asserts the outcome its acceptance criterion names: the value returned, or the state a collaborator holds afterwards, read back from an in-memory fake or the real dependency.
+- A call assertion (`toHaveBeenCalledWith`) is the outcome only when the criterion names the call itself: a message sent, a command issued to an external system.
+- Existing tests in another style: [none, or the test files that assert calls on collaborators]. New tests follow this section. An existing test changes style only when its task already edits it.
+
+### TDD & Test Doubles
 - **TDD Cycle**: Follow Red-Green-Refactor. Always write a failing test before introducing logic.
-- **Mock Boundaries**: Mock database calls, HTTP requests, file systems, and external API integrations. Never mock pure functions, internal utilities, or core domain logic.
+- **Test Doubles**: In unit tests, the database, HTTP, file system and external APIs are replaced at their interface by in-memory fakes or stubs. Integration tests use the real ones. Pure functions, internal utilities and domain logic always run for real.
 - **Builder Pattern**: Use builder classes (e.g. `UserBuilder`) to construct complex objects and mock values in test setups to protect tests against signature/constructor changes.
 
 ### Test Organization

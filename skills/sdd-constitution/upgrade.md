@@ -34,3 +34,17 @@ Brings an existing constitution in line with the current templates after a sdd-h
 - *Edit*: append the template's sentence ("Each behaviour is tested once, at the lowest level that can observe it. ...") to Test Levels. If the file has no Test Levels heading, append it to the end of Testing Strategy.
 
 *Conflict scan* (migrations 1–4): a rule that has one behaviour tested at more than one level, for example "every scenario is first automated as an integration test, then unit tests drive the implementation", or a coverage percentage stated elsewhere in the file as a goal.
+
+### 1.23.0 — tech-stack.md Test Style
+
+**1. Test Style section added**
+- *Applies when*: Testing Strategy has no `Test Style` heading.
+- *Edit*: insert the template's `### Test Style: Classical` section before the TDD conventions heading.
+- *Value source*: for "Existing tests in another style", list the test files that assert calls (`toHaveBeenCalled*`, `verify(`, `assert_called*`) on a collaborator inside the codebase (a repository or service), found by searching the test folders. Calls on the boundaries listed under the mocking conventions do not count. With no such file, the value is `none`.
+
+**2. Mock Boundaries becomes Test Doubles**
+- *Applies when*: the TDD conventions block has a `Mock Boundaries` line.
+- *Edit*: rename the heading `TDD & Test Doubles` and the line's label `**Test Doubles**`. Where the line is the template's original text ("Mock database calls, HTTP requests, file systems, and external API integrations. ..."), replace it with the template's `Test Doubles` line. Where the line names project-specific boundaries, its first sentence becomes "In unit tests, <the project's boundaries, as written> are replaced by fakes or stubs." and every other sentence stays as written.
+- *Value source*: the file itself.
+
+*Conflict scan* (migrations 1–2): a rule that has tests assert calls on internal collaborators, for example "verify the repository was called", or a project convention that mocks domain services.

@@ -88,7 +88,41 @@ await expect(asyncFn()).rejects.toThrow(Error);
 
 ## Mocking Patterns
 
-### Mock Functions
+### Fakes for Collaborators (default)
+
+A collaborator inside the codebase (a repository, a service) is an in-memory fake. The test asserts the state it holds afterwards, not the calls made to it.
+
+```typescript
+class InMemoryUsers implements UserRepository {
+  private users = new Map<string, User>();
+  async findById(id: string) { return this.users.get(id); }
+  async save(user: User) { this.users.set(user.id, user); }
+}
+
+it('deactivates the user and records the audit entry', async () => {
+  const user = new UserBuilder().build();
+  const users = new InMemoryUsers();
+  await users.save(user);
+  const audit = { record: jest.fn().mockResolvedValue(undefined) };
+
+  await new AccountService(users, audit).deactivate(user.id);
+
+  expect(await users.findById(user.id)).toMatchObject({ isActive: false }); // state, read back
+  expect(audit.record).toHaveBeenCalledWith({ action: 'deactivate', userId: user.id }); // the AC names this call
+});
+
+it('leaves an admin unchanged when deactivation is refused', async () => {
+  const admin = new UserBuilder().withAdminRole().build();
+  const users = new InMemoryUsers();
+  await users.save(admin);
+
+  await expect(new AccountService(users, { record: jest.fn() }).deactivate(admin.id)).rejects.toThrow();
+
+  expect(await users.findById(admin.id)).toEqual(admin); // "unchanged" is checked as state
+});
+```
+
+### Mock Functions (for a call the criterion names as the outcome)
 
 ```typescript
 const mockFn = jest.fn();
@@ -155,7 +189,7 @@ const adminUser = new UserBuilder().withAdminRole().build();
 ### Mock at Boundaries Only
 
 ```
-Mock these:                    Don't mock these:
+Fake or stub these:            Run these for real:
 ├── Database calls             ├── Internal utility functions
 ├── HTTP requests              ├── Business logic
 ├── File system operations     ├── Data transformations
