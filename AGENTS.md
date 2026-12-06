@@ -29,6 +29,12 @@ sdd-harness delegates to the other four. It owns no copies of their skills.
 | `sdd-verify-feature` | Runs parallel verification gate (test engineer & code quality reviewer), appends fixes to plan, records accepted risk in `sdd-specs/tech-debt.md` (route `Debt`, verify-owned, created on first use), ticks progress files, runs pre-merge audits, and integrates the branch |
 | `optimise-claude-md` | CLAUDE.md audit with discoverability lens |
 
+## Versioning
+
+- Every version bump updates `.claude-plugin/plugin.json` (`plugin.json` is a symlink to it, and the updater reads it) and adds a `## [x.y.z] - YYYY-MM-DD` section at the top of `CHANGELOG.md`, all in the same commit
+- Changelog entries follow Keep a Changelog (Added / Changed / Fixed / Removed), name the skill affected, and describe user-visible impact, not commit subjects
+- `.githooks/pre-commit` runs `scripts/check-version.sh --staged` to enforce this; enable once per clone with `git config core.hooksPath .githooks`
+
 ## Behaviour
 
 - Surface assumptions before building
