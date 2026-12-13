@@ -200,7 +200,7 @@ Executes the plan slice by slice using Test-Driven Development (TDD) on an isola
   * **Subagent-driven** (Recommended for $\ge$ 4 slices): Spawns an isolated subagent per task; maintains context cleanliness.
   * **Autonomous**: Executes the entire plan in a single run without pausing.
   * **Checkpoint**: Pauses for user confirmation after completing each slice.
-* **Branch isolation:** A new feature branch is always created at the start of execution — regardless of the current branch state.
+* **Branch isolation:** The first run creates a feature branch and records it in `plan.md` as `implementationBranch`. Re-runs, such as fix phases from `/sdd-verify-feature`, reuse it when you are already on it, and stop and ask if you are on a different branch.
 * **TDD evidence:** For every `TDD: required` task, the reviewer rejects the slice unless the implementer's report shows a failing test (RED) before the passing one (GREEN).
 * **Outputs:**
   * Commits corresponding to each task slice.

@@ -8,6 +8,31 @@ Every version bump adds a section here in the same commit. `plugin.json` is a sy
 to `.claude-plugin/plugin.json`, whose version must match the top heading;
 `scripts/check-version.sh` enforces both (see CLAUDE.md).
 
+## [2.14.0] - 2026-12-13
+
+### Added
+- `sdd-plan-feature`: the `plan.md` template has an `implementationBranch` frontmatter
+  field, left blank at plan time. `/sdd-implement-plan` fills it in.
+
+### Changed
+- `sdd-implement-plan` Step 1: no longer creates a new branch on every run. The first
+  run creates one and records it in `plan.md` as `implementationBranch`. A re-run, such
+  as the fix phase `/sdd-verify-feature` appends, reuses it when the current branch
+  matches. If the recorded branch exists but you are on another one, it stops and asks
+  rather than switching. A recorded value of `main`, `master`, the default branch or
+  `targetBaseBranch` is rejected, and a branch that no longer exists is replaced.
+  Each verify-and-fix round no longer leaves an extra branch behind.
+- `sdd-workflow.md`: rewritten for the current seven-step flow, with an at-a-glance
+  table, the rules that apply across steps, and per-step input, actions and outputs.
+- README: the branch isolation note describes the recorded `implementationBranch`.
+
+### Fixed
+- `sdd-implement-parallel-plans` Step 1: after creating each worktree branch, the
+  controller now records it as `implementationBranch` in that worktree's `plan.md` and
+  commits it there. Previously the field stayed blank, so each subagent's
+  `/sdd-implement-plan` Step 1 created a second branch inside the worktree, or failed
+  when the inferred name matched the existing one.
+
 ## [2.13.0] - 2026-12-06
 
 ### Added

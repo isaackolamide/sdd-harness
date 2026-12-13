@@ -88,7 +88,7 @@ Run `git branch --show-current`. If it prints `main`, `master`, or the repo's de
      3. A task at a higher layer (e.g. an integration outer loop) lists only the ACs a lower layer cannot observe, plus one `[Wiring]` AC stating that the entry point returns the lower layer's result through the real dependencies. The wiring AC is the feature's main happy-path AC run end to end, labelled `[Wiring, AC-Hn]`; it is not a separate criterion.
      4. A `TDD: N/A` task has no Given/When/Then ACs. Its `Acceptance criteria` line is replaced by `Done when:` and a short list of checks (a command's output, a file present, a review item).
    - End phases with `### Checkpoint — Phase N` with a checkbox.
-   - Inject `feature`, `specFile`, `targetBaseBranch: <current-branch>`, and `created: YYYY-MM-DD` in YAML frontmatter.
+   - Inject `feature`, `specFile`, `targetBaseBranch: <current-branch>`, and `created: YYYY-MM-DD` in YAML frontmatter. Leave `implementationBranch` blank; `/sdd-implement-plan` owns it.
    - Use `sdd-specs/...` relative paths; output interface contracts, not code.
 5. **4.5 ADR:** evaluate the Architecture row. If it matches, invoke `agent-skills:documentation-and-adrs` and draft the record for `sdd-specs/docs/decisions/` (cross-referenced from `requirements.md` Decisions). Hold it in memory until Step 6.
 6. **4.6 Constitution changes:** compare the plan against `mission.md`, `tech-stack.md`, `roadmap.md` and propose edits for anything the plan decides: new dependencies, project structure, commands, and test strategy (all `tech-stack.md`), mission scope (`mission.md`), and roadmap milestone structure (`roadmap.md`).

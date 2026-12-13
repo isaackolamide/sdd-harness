@@ -2,6 +2,7 @@
 feature: [Feature Name or ID]
 specFile: [Path to the feature spec in sdd-specs/features/ e.g. sdd-specs/features/YYYY-MM-DD-feature.md]
 targetBaseBranch: [Current branch at time of planning, e.g. main or feature/parent-epic]
+implementationBranch: # leave blank; /sdd-implement-plan writes it when it creates the branch
 created: [YYYY-MM-DD]
 ---
 # [Feature Name] Implementation Plan

@@ -38,6 +38,16 @@ git worktree add .worktrees/<feature1-branch> -b <feature1-branch>
 git worktree add .worktrees/<feature2-branch> -b <feature2-branch>
 ```
 
+Then record each branch in its own plan, inside its own worktree. Set `implementationBranch: <feature-branch>` in the frontmatter of that worktree's `plan.md`, and commit it there:
+
+```bash
+# repeat per worktree, with that plan's directory
+git -C .worktrees/<feature1-branch> add sdd-specs/plans/<plan1-dir>/plan.md
+git -C .worktrees/<feature1-branch> commit -m "chore: record implementation branch"
+```
+
+`/sdd-implement-plan` Step 1 then finds `implementationBranch` equal to the worktree's current branch and reuses it. If the field is left blank, the subagent creates a second branch inside the worktree and strands the one you made.
+
 ### Step 2: Dispatch Parallel Subagents
 Dispatch one subagent per worktree in a single response block using `superpowers:dispatching-parallel-agents`.
 
@@ -80,6 +90,7 @@ git worktree remove .worktrees/<feature2-branch>
 ## Red Flags - STOP and Start Over
 
 - Dispatching parallel agents to execute plans in the same directory.
+- Dispatching a subagent before its plan's `implementationBranch` is set to its worktree branch and committed in that worktree.
 - Creating a `git worktree` inside the current repository without using an ignored `.worktrees/` folder.
 - Instructing a subagent to use slash commands (e.g., `/sdd-implement-plan`) instead of the skill by name.
 - Instructing a parallel subagent to run verification or merge a branch.

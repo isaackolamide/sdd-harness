@@ -28,8 +28,16 @@ Execute a feature plan produced by `/sdd-plan-feature`. This skill wraps `superp
 ### Step 0: Locate Spec Directory
 Confirm the target feature path with the user (infer from context or prompt to select from `sdd-specs/`).
 
-### Step 1: Branch Creation
-**(Replaces primitive's use of superpowers:using-git-worktrees)** **Always** create a new isolated feature branch before touching any files — regardless of the current branch. Even if you are already on a feature branch, create a new one scoped to this plan. Prompt the user for a branch name (or infer one from the plan directory name), then run `git checkout -b <branch-name>` before any edits.
+### Step 1: Branch Resolution
+**(Replaces primitive's use of superpowers:using-git-worktrees)** Resolve the implementation branch before touching any files. Read `implementationBranch` from the `plan.md` frontmatter, run `git branch --show-current`, and take the first row of this table that matches:
+
+| `implementationBranch` in `plan.md` | Action |
+|---|---|
+| Absent or empty | **Create.** Prompt the user for a branch name (or infer one from the plan directory name) and run `git checkout -b <branch-name>`. Write the name into `implementationBranch` in `plan.md`, then commit that one-line change as `chore: record implementation branch`. |
+| Equals `main`, `master`, the repo default branch, or `targetBaseBranch` | **Bad value.** Tell the user, then follow the Create row and overwrite the field. Never implement there. |
+| Equals the current branch | **Reuse.** Make no new branch and continue. This is the re-run after `/sdd-verify-feature` appended a fix phase. |
+| Names a branch that exists locally, but you are on another branch | **STOP and ask** the user whether to switch to it. Never switch on your own and never create a second branch. |
+| Names a branch that does not exist locally | **Stale** (for example merged and deleted). Tell the user, follow the Create row and overwrite the field. |
 
 ### Step 2: Read Input Files
 Read the following two files before touching code:
@@ -104,7 +112,7 @@ Once all tasks and phases are complete:
 ## Key Rules
 
 * **Violating the letter of the rules is violating the spirit of the rules.**
-* **Branch Isolation**: Always create a new branch at Step 1. Never implement on any existing branch — including `main`, shared branches, or prior feature branches.
+* **Branch Isolation**: Implement only on the branch `implementationBranch` records. Step 1 creates it on the first run and reuses it on re-runs, when its name equals the current branch. Never implement on any other existing branch — including `main`, shared branches, or prior feature branches.
 * **Subagent Isolation**: Never write implementation code in the controller session. Always dispatch a subagent for each slice as required by `superpowers:subagent-driven-development`.
 * **Full Subagent Lifecycle**: You MUST execute the complete `superpowers:subagent-driven-development` lifecycle for every task. This includes the task reviewer phase, and if a bug is found, you MUST dispatch a fixer subagent. Never bypass the fixer subagent by fixing issues directly in the controller.
 * **Spec First**: Always read `plan.md` and `requirements.md` before touching code.
@@ -127,7 +135,8 @@ Once all tasks and phases are complete:
 - You have made 3 consecutive debugging loops on a task and are about to attempt a 4th minor patch.
 - You are batching `plan.md` checkbox updates instead of committing them immediately after each task.
 - You are modifying files on `main` or another shared branch.
-- You skipped `git checkout -b` because you thought the current branch was already suitable.
+- You skipped `git checkout -b` while `implementationBranch` was absent, or did not equal the current branch, because you thought the current branch was already suitable.
+- `implementationBranch` named an existing branch and you created a second branch, or switched branches without asking.
 - You ticked a task without appending its entry to `tdd-evidence.md`.
 - You wrote RED or GREEN content the implementer's report does not contain.
 
@@ -146,4 +155,6 @@ Once all tasks and phases are complete:
 | "I finished the feature, I'll update `roadmap.md`." | **Process violation.** `roadmap.md` is exclusively updated by `/sdd-verify-feature`. |
 | "The evidence is in the implementer's report, that's enough." | **Evidence loss.** Reports live in git-ignored `.superpowers/sdd/` and never reach the branch. `/sdd-verify-feature` reads only `tdd-evidence.md`. |
 | "The primitive's flow ends with `finishing-a-development-branch` and this skill doesn't say to skip it, so I'll follow the primitive." | **Step 4 is the override.** This skill's closing step replaces the primitive's. Print the hand-off and stop; `/sdd-verify-feature` owns branch integration. |
-| "I'm already on a feature branch, so I don't need to create a new one." | **Step 1 is unconditional.** Always run `git checkout -b <branch-name>`. The current branch is irrelevant. |
+| "I'm already on a feature branch, so I don't need to create a new one." | **Only an exact match skips creation.** Skip it when `implementationBranch` in `plan.md` equals the current branch. "Some feature branch" is not a match. Follow the Step 1 table. |
+| "The fix phase is small, a fresh branch keeps it clean." | **One plan, one branch.** `/sdd-verify-feature` merges only the recorded branch, so a second branch strands the fix commits. Reuse it. |
+| "The recorded branch exists, I'll just `git switch` to it and save the user a question." | **Ask.** Switching moves the user's working tree without consent. Stop and ask. |
