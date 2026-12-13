@@ -33,6 +33,10 @@ to `.claude-plugin/plugin.json`, whose version must match the top heading;
   `/sdd-implement-plan` Step 1 created a second branch inside the worktree, or failed
   when the inferred name matched the existing one.
 
+### Removed
+- `image.png`: the old workflow flowchart image, which nothing linked to. The README's
+  Mermaid diagram replaces it.
+
 ## [2.13.0] - 2026-12-06
 
 ### Added
